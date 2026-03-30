@@ -1,0 +1,57 @@
+services:
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+    ports:
+      - '2181:2181'
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    depends_on: [zookeeper]
+    ports:
+      - '9092:9092'
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+
+  redis:
+    image: redis:latest
+    ports:
+      - '6379:6379'
+
+  postgres:
+    image: postgres:16
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_DB: sentinelai
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: sentinel123
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_INITDB_ARGS: "--auth-host=trust --auth-local=trust"
+
+  mongodb:
+    image: mongo:latest
+    ports:
+      - '27017:27017'
+
+  sentinelai-app:
+    build: .
+    ports:
+      - '8080:8080'
+    depends_on:
+      - postgres
+      - mongodb
+      - redis
+      - kafka
+    environment:
+      - SPRING_PROFILES_ACTIVE=default
+
+volumes:
+  postgres_data:

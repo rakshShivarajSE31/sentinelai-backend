@@ -1,0 +1,23 @@
+Set-Content .gitignore "# Maven build output
+target/
+*.jar
+*.war
+*.class
+
+# Application secrets - NEVER commit these!
+src/main/resources/application.properties
+**/application.properties
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.suo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/"
